@@ -1,6 +1,15 @@
 # Sprinkler Scene
 
-Starter project for a C++ particle simulation and visualization using OpenMP and OpenGL.
+For this project we are simulating sprinklers in 3d inspired by the 2026 Korean Drama "Love in Disguise". The project will simulate thousands of water droplets using particle physics and use parallel computing to improve performance. The final result will be an animated romantic scene with synchronized sprinklers and realistic water movement.
+
+Inspiration Scene:
+<img width="1470" height="664" alt="Screenshot 2026-11-30 at 2 51 26 AM 1" src="https://github.com/user-attachments/assets/71fbaf2b-8ff6-4328-8f65-f61e80a2880c" />
+
+Our current rendered 
+
+https://github.com/user-attachments/assets/531d1468-55e1-4e7b-a78d-406681cd9773
+
+
 
 ## Build
 
