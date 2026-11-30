@@ -5,11 +5,11 @@ For this project we are simulating sprinklers in 3d inspired by the 2026 Korean 
 Inspiration Scene:
 <img width="1470" height="664" alt="Screenshot 2026-11-30 at 2 51 26 AM 1" src="https://github.com/user-attachments/assets/71fbaf2b-8ff6-4328-8f65-f61e80a2880c" />
 
-Our current rendered 
+Our current rendered scene:
 
 https://github.com/user-attachments/assets/531d1468-55e1-4e7b-a78d-406681cd9773
 
-
+We currently have six sprinklers that launch water in the shape of a heart. The sprinklers use particle physics to simulate real water droplets. 
 
 ## Build
 
