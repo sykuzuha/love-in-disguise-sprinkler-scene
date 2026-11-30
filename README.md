@@ -29,7 +29,7 @@ On macOS, Apple Clang may require a separate OpenMP installation and a compiler 
 - `benchmarks/`: future performance evaluation code
 - `results/`: future benchmark output
 
-The current prototype renders one sprinkler with two ballistic streams sweeping uniformly in opposite directions, projected into 2D. OpenGL rendering, 3D characters, OpenMP particle updates, and benchmarks are not implemented yet.
+The current prototype renders one sprinkler with two ballistic streams sweeping uniformly in opposite directions, projected into 2D. OpenGL rendering, 3D characters, and benchmarks are not implemented yet. Sprinkler emission and particle updates use OpenMP.
 
 ## Run and save a video
 
@@ -39,7 +39,7 @@ With a C++17 compiler and FFmpeg installed, run:
 ./scripts/run.sh
 ```
 
-The script builds and runs the sprinkler prototype and writes a five-second video to `results/sprinkler_scene.mp4`. It streams generated frames directly to FFmpeg and does not require a display. Running the script again replaces the previous video. FFmpeg must include the `libx264` encoder.
+The script builds and runs the sprinkler prototype and writes `results/sprinkler_scene.mp4`, looping the animation for the duration of `assets/models/Love in Disguise OST .m4a` and adding that audio track. It streams generated frames directly to FFmpeg and does not require a display. Running the script again replaces the previous video. FFmpeg must include the `libx264` and AAC encoders; `ffprobe` is also required.
 
 ## Submit a job on USC Discovery
 
@@ -51,8 +51,10 @@ From the project directory, submit the job with:
 ./scripts/submit.sh
 ```
 
-To use a specific project account, run `./scripts/submit.sh --account=YOUR_PROJECT_ID`. Additional `sbatch` options can also be passed to the script. The job requests one CPU on the `main` partition, 2 GB of memory, and ten minutes. Once it finishes, the video is saved to `results/sprinkler_scene.mp4`; job output and errors are saved to `results/slurm-JOBID.out`. Check progress with `squeue --me`. Each run replaces the same video, so avoid running multiple jobs at once in the same project directory.
+To use a specific project account, run `./scripts/submit.sh --account=YOUR_PROJECT_ID`. Additional `sbatch` options can also be passed to the script. The job requests four CPUs on the `main` partition, 2 GB of memory, and ten minutes. Once it finishes, the video is saved to `results/sprinkler_scene.mp4`; job output and errors are saved to `results/slurm-JOBID.out`. Check progress with `squeue --me`. Each run replaces the same video, so avoid running multiple jobs at once in the same project directory.
 
 Discovery execution has not been tested from this environment. See [USC's running jobs guide](https://www.carc.usc.edu/user-guides/hpc-systems/using-our-hpc-systems/running-jobs) for accounts and job monitoring.
 
 The posed characters from `assets/models/poses.glb` are baked into a static camera-aligned layer using their original relative transforms with a shared rotation about the vertical axis. To rebuild that layer after changing the model or camera, install Python Pillow and run `python3 tools/render_model.py` from the project root. The headless renderer reads the baked layer, so Pillow is not needed on Discovery. The layer uses approximated texture colors and does not depth-sort against the water.
+
+The run script requires an OpenMP-capable C++ compiler and uses four threads by default (or the Slurm CPU allocation). Set `CXX` to select a compiler and `OMP_NUM_THREADS` to set the number of threads. On Discovery, load an OpenMP-capable GCC module before submitting. For example: `CXX=g++ OMP_NUM_THREADS=4 ./scripts/run.sh`.

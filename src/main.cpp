@@ -3,6 +3,7 @@
 // heart outline at one shared moment t*. The two jets cross over each other near the top, and at t* all of the
 // water forms a vertical, camera-facing heart (tip at the sprinkler) that then falls. Raised side-angle 3D view.
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <iostream>
 #include <fstream>
@@ -229,19 +230,37 @@ int main() {
 
     // Emit water (continuous jets), apply physics, handle landings. Splatting is done separately by the caller.
     auto advance = [&](long step) {
+        // Draw random values in a fixed order, independent of thread scheduling.
+        std::array<std::array<float, 2>, numSprinklers * 2> randomValues{};
+        std::array<Particle, numSprinklers * 2> emitted{};
+        std::array<bool, numSprinklers> active{};
         for (int i = 0; i < numSprinklers; ++i) {
-            const int e = static_cast<int>((step + static_cast<long>(i) * staggerSteps) % cycleLen);   // position in the sweep
-            if (e >= emitSteps) continue;                                    // pause between hearts
-            const HeartPt& h = heart[e];
-            const float T = flightMax - (e + 0.5f) * simDt;                  // time left until the heart moment t*
-            for (int side = -1; side <= 1; side += 2) {                      // left and right streams, mirrored
-                const float jit = 1.0f + 0.006f * U(rng);
-                const Vec3 vel = planeX * (side * h.u / T * jit)
-                               + Vec3{0.0f, (h.v / T + 0.5f * g * T) * jit, 0.0f}
-                               + planeN * (0.05f * U(rng));                  // tiny depth scatter so it looks like water
-                particles.push_back({nozzlePos(i), vel, 0.0f, false});
+            const int e = static_cast<int>((step + static_cast<long>(i) * staggerSteps) % cycleLen);
+            active[i] = e < emitSteps;
+            if (active[i]) for (int side = 0; side < 2; ++side) {
+                randomValues[i * 2 + side][0] = U(rng);
+                randomValues[i * 2 + side][1] = U(rng);
             }
         }
+        // Each sprinkler writes only its own two slots; merge them in order below.
+        #pragma omp parallel for schedule(static)
+        for (int i = 0; i < numSprinklers; ++i) {
+            if (!active[i]) continue;
+            const int e = static_cast<int>((step + static_cast<long>(i) * staggerSteps) % cycleLen);
+            const HeartPt& h = heart[e];
+            const float T = flightMax - (e + 0.5f) * simDt;
+            for (int side = 0; side < 2; ++side) {
+                const int index = i * 2 + side;
+                const float jit = 1.0f + 0.006f * randomValues[index][0];
+                const Vec3 vel = planeX * ((side == 0 ? -1 : 1) * h.u / T * jit)
+                               + Vec3{0.0f, (h.v / T + 0.5f * g * T) * jit, 0.0f}
+                               + planeN * (0.05f * randomValues[index][1]);
+                emitted[index] = {nozzlePos(i), vel, 0.0f, false};
+            }
+        }
+        for (int i = 0; i < numSprinklers; ++i)
+            if (active[i]) for (int side = 0; side < 2; ++side)
+                particles.push_back(emitted[i * 2 + side]);
 
         const int count = static_cast<int>(particles.size());
         #pragma omp parallel for schedule(static)            // each particle is independent
