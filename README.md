@@ -1,4 +1,4 @@
-# Sprinkler Scene
+# "Love in Disguise" Sprinkler Scene
 
 For this project we are simulating sprinklers in 3d inspired by the 2026 Korean Drama "Love in Disguise". The project will simulate thousands of water droplets using particle physics and use parallel computing to improve performance. The final result will be an animated romantic scene with synchronized sprinklers and realistic water movement.
 
