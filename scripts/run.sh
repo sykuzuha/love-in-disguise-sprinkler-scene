@@ -17,7 +17,7 @@ mkdir -p build results
 c++ -std=c++17 -O2 src/main.cpp -o build/sprinkler_scene
 # Stream RGB frames directly to FFmpeg so no display or temporary frames are needed.
 ./build/sprinkler_scene | ffmpeg -hide_banner -loglevel error -y \
-    -f rawvideo -pixel_format rgb24 -video_size 960x540 -framerate 30 -i pipe:0 \
+    -f rawvideo -pixel_format rgb24 -video_size 960x540 -framerate 60 -i pipe:0 \
     -c:v libx264 -pix_fmt yuv420p -movflags +faststart results/sprinkler_scene.mp4
 
 echo "Saved video to results/sprinkler_scene.mp4"

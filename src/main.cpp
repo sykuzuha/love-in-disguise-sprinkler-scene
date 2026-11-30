@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <iostream>
+#include <fstream>
 #include <random>
 #include <vector>
 
@@ -41,7 +42,7 @@ constexpr int   frames = cyclesInVideo * cycleLen / substeps;   // video loops s
 constexpr int   warmupCycles = 4;             // simulate a few cycles before frame 0 so the scene is already running
 
 // ---------- camera: raised, from the side ----------
-constexpr float camYawDeg = 20.0f, camPitchDeg = 33.0f, camDist = 15.5f, focal = 1000.0f;
+constexpr float camYawDeg = 0.0f, camPitchDeg = 28.0f, camDist = 17.5f, focal = 1089.0f;
 
 struct Vec3 { float x, y, z; };
 Vec3  operator+(Vec3 a, Vec3 b) { return {a.x + b.x, a.y + b.y, a.z + b.z}; }
@@ -203,6 +204,18 @@ int main() {
     std::vector<unsigned char> bg(W * H * 3), image(W * H * 3);
     buildBackground(cam, bg);
     drawRisers(cam, bg);
+    // The posed GLB is baked once at this camera angle to keep cluster rendering headless.
+    std::vector<unsigned char> model(W * H * 4);
+    std::ifstream modelFile("assets/models/poses-layer.rgba", std::ios::binary);
+    if (!modelFile.read(reinterpret_cast<char*>(model.data()), model.size())) {
+        std::cerr << "Could not read assets/models/poses-layer.rgba; run from the project root.\n";
+        return 1;
+    }
+    for (int i = 0; i < W * H; ++i) {
+        const float alpha = model[i * 4 + 3] / 255.0f;
+        for (int k = 0; k < 3; ++k)
+            bg[i * 3 + k] = static_cast<unsigned char>(bg[i * 3 + k] * (1.0f - alpha) + model[i * 4 + k] * alpha);
+    }
 
     const std::vector<HeartPt> heart = makeHalfHeart(emitSteps);   // heart[e]: cleft (e = 0) -> tip (e = last)
     // The heart faces the camera: its sideways axis is the camera's horizontal "right" direction.
