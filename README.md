@@ -7,8 +7,7 @@ Inspiration Scene:
 
 Our current rendered scene:
 
-https://github.com/user-attachments/assets/a9b22503-c0ab-4024-bc94-3be9e4944daf
-
+https://github.com/user-attachments/assets/2fb20459-8db7-406c-bed1-89b7f1d888e3
 
 We currently have six sprinklers that launch water in the shape of a heart. The sprinklers use particle physics to simulate real water droplets. 
 
